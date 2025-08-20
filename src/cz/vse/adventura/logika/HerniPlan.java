@@ -1,20 +1,26 @@
 package cz.vse.adventura.logika;
 
 
+import java.util.Random;
+
 /**
  *  Class HerniPlan - třída představující mapu a stav adventury.
- * 
  *  Tato třída inicializuje prvky ze kterých se hra skládá:
- *  vytváří všechny prostory,
- *  propojuje je vzájemně pomocí východů 
+ *  vytváří všechny prostory, propojuje je vzájemně pomocí východů
  *  a pamatuje si aktuální prostor, ve kterém se hráč právě nachází.
+ *  Zároveň inicializuje veškeré věci nacházející se v prostorech.
+ *  Vytváří i PIN a přechovává hodnoty pro zničení látky a spuštění odvětrávání v daném herním plánu
  *
- *@author     Michael Kolling, Lubos Pavlicek, Jarmila Pavlickova
- *@version    pro školní rok 2016/2017
+ *@author     Michael Kolling, Lubos Pavlicek, Jarmila Pavlickova, Jakub Malický
+ *@version    pro školní rok 2024/2025
  */
 public class HerniPlan {
-    
     private Prostor aktualniProstor;
+
+    Random random = new Random();
+    private final int pin = 1000 + random.nextInt(9000);
+    private boolean bylaLatkaZnicena = false;
+    private boolean byloSpustenoOdvetravani = false;
     
      /**
      *  Konstruktor který vytváří jednotlivé prostory a propojuje je pomocí východů.
@@ -22,50 +28,126 @@ public class HerniPlan {
      */
     public HerniPlan() {
         zalozProstoryHry();
-
     }
+
     /**
      *  Vytváří jednotlivé prostory a propojuje je pomocí východů.
-     *  Jako výchozí aktuální prostor nastaví domeček.
+     *  Jako výchozí aktuální prostor nastaví laboratoř.
+     *  Vytváří věci a umisťuje je do prostorů.
      */
     private void zalozProstoryHry() {
         // vytvářejí se jednotlivé prostory
-        Prostor domecek = new Prostor("domeček","domeček, ve kterém bydlí Karkulka");
-        Prostor chaloupka = new Prostor("chaloupka", "chaloupka, ve které bydlí babička Karkulky");
-        Prostor jeskyne = new Prostor("jeskyně","stará plesnivá jeskyně");
-        Prostor les = new Prostor("les","les s jahodami, malinami a pramenem vody");
-        Prostor hlubokyLes = new Prostor("hluboký_les","temný les, ve kterém lze potkat vlka");
+        Prostor chemickaLaborator = new Prostor("laboratoř","zničené přístroje, rozlité látky");
+        Prostor serverovna = new Prostor("serverovna", "blikající servery, mrtvá obrazovka");
+        Prostor skladChemikalii = new Prostor("sklad_chemikálií","regály, označené lahvičky, ticho");
+        Prostor karantenniJednotka = new Prostor("karanténa","blikající světla, uzamčený vstup");
+        Prostor ventilacniSachta = new Prostor("ventilace", "stísněné, fouká silný vzduch");
+        Prostor skladOdpadu = new Prostor("sklad_odpadů", "toxické výpary, varovné cedule");
+        Prostor sklenikSMutacemi = new Prostor("skleník", "podivné rostliny, prasklé sklo");
+        Prostor kancelarVedouciho = new Prostor("kancelář", "stůl, zápisky, šuplík s pistolí");
+
+        Prostor vychod = new Prostor("východ", "východ");
+
+        // Vytvářejí se jednotlivé věci
+        Vec latkaX87 = new Vec("látka", true);
+        Vec pristupovaKarta = new Vec("přístupová_karta", true);
+        Vec ochrannyOblek = new Vec("ochranný_oblek", true);
+
+        // Vytvářejí se nepřenosné věci
+        Vec pin = new Vec("PIN", false);
+        Vec infoOZniceni = new Vec("informace", false);
+        Vec neutralizacniReaktor = new Vec("reaktor", false);
+        Vec odvetravaciSystem = new Vec("odvětrávací_systém", false);
         
         // přiřazují se průchody mezi prostory (sousedící prostory)
-        domecek.setVychod(les);
-        les.setVychod(domecek);
-        les.setVychod(hlubokyLes);
-        hlubokyLes.setVychod(les);
-        hlubokyLes.setVychod(jeskyne);
-        hlubokyLes.setVychod(chaloupka);
-        jeskyne.setVychod(hlubokyLes);
-        chaloupka.setVychod(hlubokyLes);
+        chemickaLaborator.setVychod(skladChemikalii);
+        chemickaLaborator.setVychod(sklenikSMutacemi);
+        chemickaLaborator.setVychod(serverovna);
+
+        skladChemikalii.setVychod(chemickaLaborator);
+
+        sklenikSMutacemi.setVychod(chemickaLaborator);
+
+        serverovna.setVychod(chemickaLaborator);
+        serverovna.setVychod(kancelarVedouciho);
+        serverovna.setVychod(karantenniJednotka);
+
+        kancelarVedouciho.setVychod(serverovna);
+        kancelarVedouciho.setVychod(vychod);
+
+        karantenniJednotka.setVychod(serverovna);
+        karantenniJednotka.setVychod(skladOdpadu);
+
+        skladOdpadu.setVychod(karantenniJednotka);
+        skladOdpadu.setVychod(ventilacniSachta);
+
+        ventilacniSachta.setVychod(skladOdpadu);
                 
-        aktualniProstor = domecek;  // hra začíná v domečku       
+        aktualniProstor = chemickaLaborator;  // hra začíná v chemické laboratoři
+
+        // Přiřazuje věci k prostorům
+        sklenikSMutacemi.pridejVec(latkaX87);
+        skladChemikalii.pridejVec(ochrannyOblek);
+        kancelarVedouciho.pridejVec(pin);
+        kancelarVedouciho.pridejVec(pristupovaKarta);
+        serverovna.pridejVec(infoOZniceni);
+        skladOdpadu.pridejVec(neutralizacniReaktor);
+        ventilacniSachta.pridejVec(odvetravaciSystem);
     }
     
     /**
-     *  Metoda vrací odkaz na aktuální prostor, ve ktetém se hráč právě nachází.
-     *
-     *@return     aktuální prostor
+     * Metoda vrací odkaz na aktuální prostor, ve ktetém se hráč právě nachází.
+     *@return aktuální prostor
      */
-    
     public Prostor getAktualniProstor() {
         return aktualniProstor;
     }
     
     /**
-     *  Metoda nastaví aktuální prostor, používá se nejčastěji při přechodu mezi prostory
-     *
-     *@param  prostor nový aktuální prostor
+     * Metoda nastaví aktuální prostor, používá se nejčastěji při přechodu mezi prostory.
+     *@param prostor nový aktuální prostor
      */
     public void setAktualniProstor(Prostor prostor) {
        aktualniProstor = prostor;
     }
 
+    /**
+     * Metoda, která navrací hodnotu kódu PIN.
+     * @return pin (integer)
+     */
+    public int getPin() {
+        return pin;
+    }
+
+    /**
+     * Metoda, která vrací true, pokud látka byla zničena a false, pokud ne.
+     * @return true/false
+     */
+    public boolean isBylaLatkaZnicena() {
+        return bylaLatkaZnicena;
+    }
+
+    /**
+     * Metoda, která dokáže v herním plánu změnit, zda byla látka zničena
+     * @param bylaLatkaZnicena
+     */
+    public void setBylaLatkaZnicena(boolean bylaLatkaZnicena) {
+        this.bylaLatkaZnicena = bylaLatkaZnicena;
+    }
+
+    /**
+     * Metoda, která vrací true, pokud bylo spuštěno odvětrávání a false, pokud ne.
+     * @return true/false
+     */
+    public boolean isByloSpustenoOdvetravani() {
+        return byloSpustenoOdvetravani;
+    }
+
+    /**
+     * Metoda, která mění v herním plánu, zda je spuštěné odvětrávání nebo ne.
+     * @param byloSpustenoOdvetravani
+     */
+    public void setByloSpustenoOdvetravani(boolean byloSpustenoOdvetravani) {
+        this.byloSpustenoOdvetravani = byloSpustenoOdvetravani;
+    }
 }

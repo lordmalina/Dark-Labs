@@ -9,9 +9,6 @@ import java.util.Map;
  *  a vrácení odkazu na třídu implementující konkrétní příkaz.
  *  Každý nový příkaz (instance implementující rozhraní Prikaz) se
  *  musí do seznamu přidat metodou vlozPrikaz.
- *
- *  Tato třída je součástí jednoduché textové hry.
- *
  *@author     Michael Kolling, Lubos Pavlicek, Jarmila Pavlickova
  *@version    pro školní rok 2016/2017
  */
@@ -22,7 +19,7 @@ class SeznamPrikazu {
    
     
     /**
-     * Konstruktor
+     * Konstruktor třídy SeznamPrikazu
      */
     public SeznamPrikazu() {
         mapaSPrikazy = new HashMap<>();
@@ -31,8 +28,7 @@ class SeznamPrikazu {
     
     /**
      * Vkládá nový příkaz.
-     *
-     *@param  prikaz  Instance třídy implementující rozhraní IPrikaz
+     *@param prikaz Instance třídy implementující rozhraní IPrikaz
      */
     public void vlozPrikaz(IPrikaz prikaz) {
         mapaSPrikazy.put(prikaz.getNazev(),prikaz);
@@ -41,9 +37,8 @@ class SeznamPrikazu {
     /**
      * Vrací odkaz na instanci třídy implementující rozhraní IPrikaz,
      * která provádí příkaz uvedený jako parametr.
-     *
      *@param  retezec  klíčové slovo příkazu, který chce hráč zavolat
-     *@return          instance třídy, která provede požadovaný příkaz
+     *@return instance třídy, která provede požadovaný příkaz
      */
     public IPrikaz vratPrikaz(String retezec) {
         if (mapaSPrikazy.containsKey(retezec)) {
@@ -56,10 +51,8 @@ class SeznamPrikazu {
 
     /**
      * Kontroluje, zda zadaný řetězec je přípustný příkaz.
-     *
-     *@param  retezec  Řetězec, který se má otestovat, zda je přípustný příkaz
-     *@return          Vrací hodnotu true, pokud je zadaný
-     *                     řetězec přípustný příkaz
+     *@param retezec Řetězec, který se má otestovat, zda je přípustný příkaz
+     *@return Vrací hodnotu true, pokud je zadaný řetězec přípustný příkaz
      */
     public boolean jePlatnyPrikaz(String retezec) {
         return mapaSPrikazy.containsKey(retezec);
@@ -67,16 +60,14 @@ class SeznamPrikazu {
 
     /**
      *  Vrací seznam přípustných příkazů, jednotlivé příkazy jsou odděleny mezerou.
-     *  
-     *  @return     Řetězec, který obsahuje seznam přípustných příkazů
+     *  @return Řetězec, který obsahuje seznam přípustných příkazů
      */
     public String vratNazvyPrikazu() {
         String seznam = "";
         for (String slovoPrikazu : mapaSPrikazy.keySet()){
-            seznam += slovoPrikazu + " ";
+            seznam += slovoPrikazu + ", ";
         }
         return seznam;
     }
-    
 }
 

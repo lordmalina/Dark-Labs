@@ -24,8 +24,7 @@ interface IPrikaz {
     
     /**
      *  Metoda vrací název příkazu (slovo které používá hráč pro jeho vyvolání)
-     *  
-     *  @return nazev prikazu
+     *  @return název příkazu
      */
 	public String getNazev();
 	

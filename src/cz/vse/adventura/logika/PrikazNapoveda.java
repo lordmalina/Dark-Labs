@@ -9,17 +9,12 @@ package cz.vse.adventura.logika;
  *  
  */
 class PrikazNapoveda implements IPrikaz {
-    
     private static final String NAZEV = "nápověda";
     private SeznamPrikazu platnePrikazy;
     
-    
      /**
-    *  Konstruktor třídy
-    *  
-    *  @param platnePrikazy seznam příkazů,
-    *                       které je možné ve hře použít,
-    *                       aby je nápověda mohla zobrazit uživateli. 
+    *  Konstruktor třídy.
+    *  @param platnePrikazy seznam příkazů, které je možné ve hře použít, aby je nápověda mohla zobrazit uživateli.
     */    
     public PrikazNapoveda(SeznamPrikazu platnePrikazy) {
         this.platnePrikazy = platnePrikazy;
@@ -28,13 +23,12 @@ class PrikazNapoveda implements IPrikaz {
     /**
      *  Vrací základní nápovědu po zadání příkazu "napoveda". Nyní se vypisuje
      *  vcelku primitivní zpráva a seznam dostupných příkazů.
-     *  
-     *  @return napoveda ke hre
+     *  @return nápověda ke hře
      */
     @Override
     public String provedPrikaz(String... parametry) {
-        return "Tvým úkolem je dovést Červenou Karkulku z domečku\n"
-        + "až k babičce, která bydlí v chaloupce za lesem.\n"
+        return "Zlikviduj mutagenní látku X-87, než se rozšíří po komplexu a unikne na povrch. \n" +
+                "Použij dostupné prostředky, najdi cestu ven a zachraň situaci.\n"
         + "\n"
         + "Můžeš zadat tyto příkazy:\n"
         + platnePrikazy.vratNazvyPrikazu();
@@ -42,12 +36,10 @@ class PrikazNapoveda implements IPrikaz {
     
      /**
      *  Metoda vrací název příkazu (slovo které používá hráč pro jeho vyvolání)
-     *  
-     *  @ return nazev prikazu
+     *  @return název příkazu
      */
     @Override
       public String getNazev() {
         return NAZEV;
      }
-
 }
